@@ -1,0 +1,172 @@
+name: Crear APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Armar proyecto Android
+        run: |
+          mkdir -p app/src/main/assets app/src/main/java/com/navidad/martina app/src/main/res/drawable
+          HTML=$(ls *.html | head -n 1)
+          cp "$HTML" app/src/main/assets/index.html
+
+          base64 -d > app/key.p12 <<'KEY'
+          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
+          KEY
+
+          cat > settings.gradle <<'F'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          include ':app'
+          F
+
+          echo "plugins { id 'com.android.application' version '8.5.2' apply false }" > build.gradle
+
+          cat > app/build.gradle <<F
+          plugins { id 'com.android.application' }
+          android {
+            namespace 'com.navidad.martina'
+            compileSdk 34
+            defaultConfig {
+              applicationId 'com.navidad.martina'
+              minSdk 24
+              targetSdk 34
+              versionCode ${GITHUB_RUN_NUMBER}
+              versionName '1.${GITHUB_RUN_NUMBER}'
+            }
+            signingConfigs { debug {
+              storeFile file('key.p12'); storeType 'pkcs12'
+              storePassword 'android'; keyAlias 'key'; keyPassword 'android'
+            } }
+          }
+          F
+
+          cat > app/src/main/AndroidManifest.xml <<'F'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET"/>
+            <application android:label="Navidad para Martina" android:icon="@drawable/icon">
+              <activity android:name=".MainActivity" android:exported="true"
+                  android:screenOrientation="sensorLandscape"
+                  android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+                  android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN"/>
+                  <category android:name="android.intent.category.LAUNCHER"/>
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          F
+
+          cat > app/src/main/res/drawable/icon.xml <<'F'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp" android:viewportWidth="24" android:viewportHeight="24">
+            <path android:fillColor="#0F5132" android:pathData="M0,0h24v24h-24z"/>
+            <path android:fillColor="#E63946" android:pathData="M12,19 L5.5,12.5 C3,10 4.5,6 8,6 C10,6 11,7 12,8.5 C13,7 14,6 16,6 C19.5,6 21,10 18.5,12.5 Z"/>
+          </vector>
+          F
+
+          cat > app/src/main/java/com/navidad/martina/MainActivity.java <<'F'
+          package com.navidad.martina;
+
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.view.View;
+          import android.view.WindowManager;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+
+          public class MainActivity extends Activity {
+            private WebView web;
+
+            @Override protected void onCreate(Bundle b) {
+              super.onCreate(b);
+              getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+              web = new WebView(this);
+              WebSettings s = web.getSettings();
+              s.setJavaScriptEnabled(true);
+              s.setDomStorageEnabled(true);
+              s.setMediaPlaybackRequiresUserGesture(false);
+              web.setWebChromeClient(new WebChromeClient());
+              setContentView(web);
+              web.loadUrl("file:///android_asset/index.html");
+            }
+
+            @Override public void onWindowFocusChanged(boolean f) {
+              super.onWindowFocusChanged(f);
+              if (f) getWindow().getDecorView().setSystemUiVisibility(
+                  View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN
+                  | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                  | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+            }
+
+            @Override protected void onPause() { super.onPause(); web.onPause(); }
+            @Override protected void onResume() { super.onResume(); web.onResume(); }
+          }
+          F
+      - name: Compilar
+        run: gradle assembleDebug --no-daemon
+      - name: Publicar descarga
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk NavidadMartina.apk
+          gh release create "v${GITHUB_RUN_NUMBER}" NavidadMartina.apk --title "Navidad para Martina v${GITHUB_RUN_NUMBER}" --notes "Descarga el APK de abajo"
